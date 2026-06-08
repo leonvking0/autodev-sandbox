@@ -1,0 +1,9 @@
+{
+  "_comment": "Per-machine override for models.json. COPY to models.local.json (gitignored) and edit. Deep-merges onto models.json (this file's keys win). Use it for a different vLLM host/port, a different local model id, or to point weak_fallback at a key. NEVER put a secret VALUE here — api_key_env still holds only the NAME of an env var; export the key in your shell/.env. Only the fields you want to override need to appear.",
+  "roles": {
+    "weak": {
+      "base_url": "http://localhost:11435/v1",
+      "model": "qwen3.6-27b"
+    }
+  }
+}

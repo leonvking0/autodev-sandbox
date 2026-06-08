@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autodev-harness/schemas/models.schema.json",
+  "title": "autodev-harness models.json",
+  "description": "Model-endpoint + policy config consumed by resolve_model.py and (Phase C) validated by ship.js at startup. Secrets are never stored: api_key_env holds only the NAME of an env var.",
+  "type": "object",
+  "required": ["roles", "policy"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "_comment": { "type": "string" },
+    "roles": {
+      "type": "object",
+      "description": "Generation-endpoint roles. 'weak' (local Qwen) is required.",
+      "required": ["weak"],
+      "additionalProperties": { "$ref": "#/$defs/role" }
+    },
+    "policy": { "$ref": "#/$defs/policy" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "role": {
+      "type": "object",
+      "required": ["provider", "base_url", "model", "api_key_env"],
+      "properties": {
+        "_comment": { "type": "string" },
+        "provider": { "type": "string", "enum": ["openai-compatible", "anthropic"] },
+        "base_url": { "type": "string", "format": "uri" },
+        "model": { "type": "string", "minLength": 1 },
+        "api_key_env": {
+          "type": ["string", "null"],
+          "description": "NAME of the env var holding the key, or null for a keyless local endpoint. NEVER a secret value."
+        },
+        "sampling": {
+          "type": "object",
+          "properties": {
+            "enable_thinking": { "type": "boolean" },
+            "max_tokens": { "type": "integer", "minimum": 1 },
+            "temperature": { "type": "number", "minimum": 0 },
+            "top_p": { "type": "number", "minimum": 0, "maximum": 1 },
+            "top_k": { "type": "integer", "minimum": 0 },
+            "presence_penalty": { "type": "number" },
+            "min_p": { "type": "number", "minimum": 0, "maximum": 1 }
+          },
+          "additionalProperties": false
+        },
+        "timeout_sec": { "type": "integer", "minimum": 1 },
+        "concurrency": { "type": "integer", "minimum": 1 },
+        "health_check": {
+          "type": "object",
+          "required": ["path", "expect_model"],
+          "properties": {
+            "path": { "type": "string" },
+            "expect_model": { "type": "string" },
+            "timeout_sec": { "type": "integer", "minimum": 1 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "required": ["merge_policy", "on_weak_unavailable"],
+      "properties": {
+        "_comment": { "type": "string" },
+        "merge_policy": {
+          "type": "string",
+          "enum": ["auto", "risk_tiered", "human"],
+          "description": "Configured policy. Auto-merge of any class is HARD-GATED on the doc-09 identity split; effective policy is 'human' until it verifies."
+        },
+        "on_weak_unavailable": { "type": "string", "enum": ["fail_fast", "fallback"] },
+        "fallback_max_tasks_per_run": { "type": "integer", "minimum": 0 },
+        "fallback_regime_cap": { "type": "string", "enum": ["GREEN", "RED"] },
+        "risk_labels": { "type": "array", "items": { "type": "string" } },
+        "budget": {
+          "type": "object",
+          "properties": {
+            "soft_warn_per_issue_usd": { "type": "number", "minimum": 0 },
+            "hard_stop_per_issue_usd": { "type": "number", "minimum": 0 },
+            "hard_stop_per_run_usd": { "type": "number", "minimum": 0 }
+          },
+          "additionalProperties": false
+        },
+        "concurrency": {
+          "type": "object",
+          "properties": {
+            "max_global_runs": { "type": "integer", "minimum": 1 },
+            "max_active_write_branches_per_repo": { "type": "integer", "minimum": 1 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

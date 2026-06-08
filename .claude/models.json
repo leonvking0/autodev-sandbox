@@ -1,0 +1,59 @@
+{
+  "$schema": "./schemas/models.schema.json",
+  "_comment": "Model-endpoint config for the autodev-harness generation primitives (C3 decoupling: replaces llm-code-bench/config.env). Tracked, non-secret. Per-machine URLs/keys go in models.local.json (gitignored; see models.local.json.example) which deep-merges on top. roles.weak carries the EXACTLY verified Qwen3.6-27B profile so the relocation is value-preserving (M6). Secrets are NEVER stored here — api_key_env holds only the NAME of an env var.",
+  "roles": {
+    "weak": {
+      "_comment": "Local GREEN generation. vLLM serving sakamakismile/Qwen3.6-27B-Text-NVFP4-MTP (max_model_len 262144). Values carried verbatim from the verified llm-code-bench/config.env. No api key (local rig; call_llm.py sends Bearer not-needed).",
+      "provider": "openai-compatible",
+      "base_url": "http://localhost:11435/v1",
+      "model": "qwen3.6-27b",
+      "api_key_env": null,
+      "sampling": {
+        "enable_thinking": true,
+        "max_tokens": 81920,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "presence_penalty": 0,
+        "min_p": 0
+      },
+      "timeout_sec": 1800,
+      "concurrency": 5,
+      "health_check": {
+        "path": "/models",
+        "expect_model": "qwen3.6-27b",
+        "timeout_sec": 4
+      }
+    },
+    "weak_fallback": {
+      "_comment": "F2 startup fallback when the local vLLM rig is down: bounded GREEN-on-Sonnet (<=fallback_max_tasks_per_run), operator-notified, ledger-tagged via:weak_fallback, and a fallback-round issue does NOT auto-merge. NOTE: the call mechanism for this role is a Claude subagent (model: sonnet), NOT the local python primitive — so this block documents the role/profile for the policy + ledger; api_key_env is the standard Anthropic key name. Wired in M7.",
+      "provider": "anthropic",
+      "base_url": "https://api.anthropic.com/v1",
+      "model": "claude-sonnet-4-6",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "sampling": {
+        "max_tokens": 16000,
+        "temperature": 0.2
+      },
+      "timeout_sec": 600,
+      "concurrency": 4
+    }
+  },
+  "policy": {
+    "_comment": "Operator-decided defaults (DECISIONS.md F1/F2/F3). merge_policy default is risk_tiered, BUT auto-merge of ANY class is HARD-GATED behind the doc-09 identity split + rulesets + gate-doctor being live and verified; until then the EFFECTIVE policy is human regardless of this value.",
+    "merge_policy": "risk_tiered",
+    "on_weak_unavailable": "fallback",
+    "fallback_max_tasks_per_run": 3,
+    "fallback_regime_cap": "GREEN",
+    "risk_labels": ["security", "data", "auth", "payment", "migration", "infra"],
+    "budget": {
+      "soft_warn_per_issue_usd": 5.00,
+      "hard_stop_per_issue_usd": 20.00,
+      "hard_stop_per_run_usd": 100.00
+    },
+    "concurrency": {
+      "max_global_runs": 2,
+      "max_active_write_branches_per_repo": 1
+    }
+  }
+}

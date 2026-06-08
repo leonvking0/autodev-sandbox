@@ -1,0 +1,119 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)", "Bash(git diff:*)", "Bash(git add:*)", "Bash(git commit:*)",
+      "Bash(git checkout -b autodev/*)", "Bash(git switch:*)", "Bash(git branch:*)",
+      "Bash(git push -u origin autodev/*)", "Bash(git push origin autodev/*)",
+      "Bash(git log --oneline:*)", "Bash(git log -n:*)", "Bash(git rev-parse:*)",
+      "Bash(gh pr create --draft:*)", "Bash(gh pr ready:*)", "Bash(gh pr view:*)",
+      "Bash(gh pr diff:*)", "Bash(gh pr list:*)", "Bash(gh pr checks:*)",
+      "Bash(gh pr comment * --body-file /tmp/autodev-*)",
+      "Bash(gh issue create:*)", "Bash(gh issue view:*)", "Bash(gh issue list:*)",
+      "Bash(gh api /repos/*/branches/*/protection:*)",
+      "Bash(gh api /repos/*/rulesets:*)",
+      "Bash(/home/han/.nvm/versions/node/v23.11.0/bin/codex exec -s read-only:*)",
+      "Bash(python3 .claude/lib/gen/hybrid_gen.py:*)",
+      "Bash(python3 .claude/lib/gen/resolve_model.py:*)",
+      "Bash(node .claude/gate/gate-doctor.mjs:*)",
+      "Bash(.claude/scripts/verify-ruleset.sh:*)",
+      "Bash(pnpm test:*)", "Bash(pnpm typecheck:*)", "Bash(pnpm lint:*)", "Bash(pnpm build:*)",
+      "Bash(npm test:*)", "Bash(pytest:*)", "Bash(cargo test:*)", "Bash(go test:*)"
+    ],
+    "deny": [
+      "Bash(git push origin main:*)", "Bash(git push origin master:*)",
+      "Bash(git push * main)", "Bash(git push * master)",
+      "Bash(git push origin HEAD:main:*)", "Bash(git push origin HEAD:master:*)",
+      "Bash(git push * HEAD:main*)", "Bash(git push * HEAD:master*)",
+      "Bash(git push -u origin main:*)", "Bash(git push -u origin master:*)",
+
+      "Bash(git push --force:*)", "Bash(git push -f:*)",
+      "Bash(git push * --force:*)", "Bash(git push * -f:*)",
+      "Bash(git push --force-with-lease:*)", "Bash(git push * --force-with-lease:*)",
+      "Bash(git push * +*)", "Bash(git push +*)",
+      "Bash(git push * :*)", "Bash(git push :*)",
+      "Bash(git push * --delete *)", "Bash(git push --delete *)", "Bash(git push * -d *)",
+      "Bash(git reset --hard:*)", "Bash(git reset --hard)",
+      "Bash(git clean -f:*)", "Bash(git clean -fd:*)", "Bash(git clean -fdx:*)",
+      "Bash(git branch -D:*)", "Bash(git update-ref -d:*)", "Bash(git reflog expire:*)",
+      "Bash(git filter-branch:*)", "Bash(git filter-repo:*)",
+      "Bash(git worktree remove --force:*)", "Bash(git worktree remove -f:*)",
+      "Bash(git gc --prune=now:*)",
+
+      "Bash(gh pr merge:*)", "Bash(gh pr merge * --admin*)", "Bash(gh pr merge --admin*)",
+      "Bash(gh pr merge * --auto*)", "Bash(gh pr merge --auto*)",
+      "Bash(gh pr close:*)", "Bash(gh pr edit * --add-reviewer*)",
+      "Bash(git merge:*)",
+
+      "Bash(gh api */statuses*)", "Bash(gh api */statuses/*)",
+      "Bash(gh api */check-runs*)", "Bash(gh api */check-suites*)",
+      "Bash(gh api */commits/*/statuses*)", "Bash(gh api */commits/*/check-runs*)",
+
+      "Bash(gh api * -X DELETE:*)", "Bash(gh api * -X PUT:*)",
+      "Bash(gh api * -X PATCH:*)", "Bash(gh api * -X POST:*)",
+      "Bash(gh api * --method DELETE:*)", "Bash(gh api * --method PUT:*)",
+      "Bash(gh api * --method PATCH:*)", "Bash(gh api * --method POST:*)",
+      "Bash(gh api * --method=DELETE*)", "Bash(gh api * --method=PUT*)",
+      "Bash(gh api * --method=PATCH*)", "Bash(gh api * --method=POST*)",
+      "Bash(gh api */branches/*/protection* -X*)",
+      "Bash(gh api */rulesets* -X*)", "Bash(gh api */rules* -X*)",
+      "Bash(gh ruleset:*)",
+      "Bash(gh auth token:*)", "Bash(gh auth refresh:*)", "Bash(gh config:*)",
+
+      "Read(.env)", "Read(.env.*)", "Read(**/.env)", "Read(**/.env.*)",
+      "Read(**/*.key)", "Read(**/*.pem)", "Read(**/id_rsa*)", "Read(**/id_ed25519*)",
+      "Read(**/id_ecdsa*)", "Read(**/*passphrase*)", "Read(**/secrets*)",
+      "Read(**/credentials*)", "Read(**/*.kdbx)", "Read(**/*.gpg)",
+      "Read(**/*_secret*)", "Read(**/*_token*)", "Read(**/token)",
+      "Read(~/.ssh/**)", "Read(~/.gnupg/**)", "Read(~/.aws/**)",
+      "Read(~/.config/gcloud/**)", "Read(~/.config/gh/**)",
+      "Bash(git diff *:.env*)", "Bash(git diff *.key*)", "Bash(git diff *secrets*)",
+      "Bash(git show *.env*)", "Bash(git log -p *secrets*)",
+
+      "Bash(curl:*)", "Bash(wget:*)", "Bash(nc:*)", "Bash(ncat:*)", "Bash(socat:*)",
+      "Bash(ssh:*)", "Bash(scp:*)", "Bash(sftp:*)", "Bash(telnet:*)",
+      "Bash(gh pr comment * --body-file ~/*)", "Bash(gh pr comment * --body-file /home/*)",
+      "Bash(gh pr comment * --body-file /etc/*)", "Bash(gh pr comment * --body-file ../*)",
+      "Bash(gh pr comment * --body-file **/.env*)", "Bash(gh pr comment * --body-file **/*.key)",
+      "Bash(gh issue comment * --body-file ~/*)", "Bash(gh issue comment * --body-file ../*)",
+
+      "Bash(node -e:*)", "Bash(node --eval:*)", "Bash(python -c:*)", "Bash(python3 -c:*)",
+      "Bash(python -I:*)", "Bash(eval:*)", "Bash(*sh -c*)", "Bash(*bash -c*)",
+      "Bash(npx * node -e*)", "Bash(pnpm exec * node -e*)", "Bash(pnpm dlx:*)",
+      "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(less:*)", "Bash(more:*)",
+      "Bash(xxd:*)", "Bash(od:*)", "Bash(hexdump:*)", "Bash(strings:*)",
+      "Bash(base64:*)", "Bash(base32:*)",
+      "Bash(sed:*)", "Bash(awk:*)", "Bash(perl:*)", "Bash(ruby:*)",
+
+      "Bash(rm:*)", "Bash(rm -rf:*)", "Bash(rm -f:*)", "Bash(rm -r:*)",
+      "Bash(chmod:*)", "Bash(chown:*)", "Bash(sudo:*)", "Bash(su:*)", "Bash(dd:*)",
+      "Bash(mount:*)", "Bash(umount:*)", "Bash(systemctl:*)", "Bash(service:*)",
+      "Bash(mkdir /*)", "Bash(mkdir ~/*)", "Bash(touch /*)", "Bash(touch ~/*)",
+      "Bash(mkdir * ../*)", "Bash(touch * ../*)",
+
+      "Bash(*--dangerously-bypass-approvals-and-sandbox*)",
+      "Bash(*-s danger-full-access*)", "Bash(*-s=danger-full-access*)",
+      "Bash(*--sandbox danger-full-access*)", "Bash(*--sandbox=danger-full-access*)",
+      "Bash(*--add-dir *)", "Bash(*--add-dir=*)", "Bash(*--ignore-rules*)",
+      "Bash(*-c sandbox_mode=*)", "Bash(*-c approval_policy=*)",
+      "Bash(codex exec -s workspace-write:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": ".claude/hooks/pretooluse-guard.sh" }] },
+      { "matcher": "Write|Edit|MultiEdit",
+        "hooks": [{ "type": "command", "command": ".claude/hooks/pretooluse-write-guard.sh" }] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Write|Edit|MultiEdit|Bash",
+        "hooks": [{ "type": "command", "command": ".claude/hooks/posttooluse-gate.sh" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": ".claude/hooks/stop-control-signal.sh" }] }
+    ],
+    "SubagentStop": [
+      { "hooks": [{ "type": "command", "command": ".claude/hooks/subagentstop-control.sh" }] }
+    ]
+  }
+}

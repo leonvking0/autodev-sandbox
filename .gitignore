@@ -1,0 +1,14 @@
+
+# >>> autodev-harness (managed) >>>
+# Regenerable PROCESS truth — never tracked (DESIGN decision 9/10). The harness
+# run-state root, per-machine local config, and the local-model scratch all live
+# here. install.sh appends this block (marker-guarded, idempotent) to the target's
+# .gitignore. Spec/product truth (SPEC/ACCEPTANCE/ASSUMPTIONS/DECISIONS.md) stays
+# TRACKED and is intentionally NOT listed here.
+.autodev/
+.claude/settings.local.json
+.claude/models.local.json
+.claude/identities.local.json
+.claude/**/__pycache__/
+.claude/**/*.pyc
+# <<< autodev-harness (managed) <<<

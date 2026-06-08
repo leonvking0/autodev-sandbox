@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://autodev-harness/schemas/gate.schema.json",
+  "title": "autodev-harness gate spec",
+  "description": "Declarative gate spec for a target repo (or package). Detected ONCE by the install-time gate-doctor (Phase A) / the Plan phase, version-pinned, git-tracked at the repo root. The runner is a dumb shell executor — the verdict is always an exit code, never a model judgment (doc 05).",
+  "type": "object",
+  "required": ["version", "stack", "root", "commands", "runtime", "must_zero", "detected_by"],
+  "additionalProperties": false,
+  "properties": {
+    "version":   { "type": "integer", "const": 1 },
+    "stack":     { "type": "string", "description": "e.g. node-pnpm, python-uv, python-pip, rust-cargo, go, web-vite, jvm" },
+    "root":      { "type": "string", "description": "package root, repo-relative; '.' for single-repo" },
+    "package_manager": { "type": "string" },
+    "detected_by": { "type": "string", "enum": ["auto", "human-override"] },
+    "env": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "non-secret env needed to run the gate, e.g. {NODE_ENV: test}. Secrets come from the env, never here — see doc 07."
+    },
+    "commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["build", "typecheck", "lint", "test"],
+      "properties": {
+        "build":     { "$ref": "#/$defs/cmd" },
+        "typecheck": { "$ref": "#/$defs/cmd" },
+        "lint":      { "$ref": "#/$defs/cmd" },
+        "test":      { "$ref": "#/$defs/cmd" },
+        "acceptance":{ "$ref": "#/$defs/cmd", "description": "Opus-authored acceptance suite (the '+ tests' half). Filled by the hybrid-dev test-author phase; not present at install time." }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "launch", "probe"],
+      "properties": {
+        "kind":   { "type": "string", "enum": ["web", "backend-http", "cli", "library", "none"] },
+        "launch": { "type": "string", "description": "shell cmd to START the app (backgrounded by the runner), or ''" },
+        "ready":  { "type": "string", "description": "readiness probe shell cmd that exits 0 when up; '' = sleep+assume" },
+        "probe":  { "type": "string", "description": "the smoke that exercises the NEW behavior end-to-end; exit 0 = pass. '' at install (filled per-issue)" },
+        "port":   { "type": "integer" },
+        "timeout_s": { "type": "integer", "default": 120 }
+      }
+    },
+    "must_zero": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["security", "injection", "data-correctness", "secret-leak", "license"] },
+      "description": "categories whose probe failing fails the gate regardless of any pass-rate (doc 05 §3). secret-leak is always-on."
+    },
+    "external_acceptance": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/external" },
+      "description": "acceptance items that touch systems the gate cannot reach locally (doc 05 §6)."
+    },
+    "has_baseline_oracle": {
+      "type": "boolean",
+      "description": "set by the gate-doctor (doc 05 §1.5): true iff >=1 of build/test/typecheck/runtime is detected AND exits 0 on the clean tree. false => auto-merge is refused (effective merge_policy forced to human)."
+    }
+  },
+  "$defs": {
+    "cmd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run", "required"],
+      "properties": {
+        "run":      { "type": "string", "description": "shell cmd from `root`; '' = not detected. See `required` for skip-vs-fail semantics (doc 05 §1.2)." },
+        "required": { "type": "boolean", "default": true, "description": "true => a MISSING (run:'') or absent command FAILS the gate (P0-5); only required:false optional checks skip. acceptance + the baseline oracle are required:true under any auto-merge policy." },
+        "timeout_s": { "type": "integer", "default": 600 },
+        "covers":   { "type": "array", "items": { "type": "string" }, "description": "for acceptance: the ACCEPTANCE.md criterion id(s) this test verifies (doc 05 §4.1, criterion<->test traceability)" },
+        "allow_env_fail": { "type": "boolean", "default": false, "description": "true => a network/DNS error reaching an UNreachable external resource is environmental, not a code failure (doc 05 §1.4)" }
+      }
+    },
+    "external": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "criterion", "kind", "disposition"],
+      "properties": {
+        "id":        { "type": "string" },
+        "criterion": { "type": "string", "description": "the ACCEPTANCE.md item this validates" },
+        "kind":      { "type": "string", "enum": ["deployed-canary", "integration-suite", "third-party-api", "manual"] },
+        "command":   { "type": "string", "description": "validation cmd IF reachable; '' if unverifiable pre-merge" },
+        "disposition": { "type": "string", "enum": ["verify-if-reachable", "defer-to-post-merge", "human-attest"] },
+        "deferred_issue": { "type": ["string", "null"], "description": "gh issue # filed when deferred" }
+      }
+    }
+  }
+}

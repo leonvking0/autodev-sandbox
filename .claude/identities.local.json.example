@@ -1,0 +1,9 @@
+{
+  "_comment": "Four-identity wiring for a target repo (doc 09). COPY to identities.local.json (GITIGNORED — never commit) and fill in. The numeric gate_runner_app_id is known only AFTER the Human Admin creates + installs the Gate Runner GitHub App; it is the EXPECTED-SOURCE binding for the autodev/gate required check (integration_id). adopt-ruleset.sh and verify-ruleset.sh both read this single file so the ruleset name + app id never diverge across scripts. No secrets live here — credentials stay in the gh/codex/host credential stores and the env (doc 07 §4).",
+  "owner": "leonvking0",
+  "repo": "REPLACE_WITH_TARGET_REPO_NAME",
+  "ruleset_name": "autodev-main",
+  "gate_runner_app_id": 0,
+  "human_admin_login": "leonvking0-human",
+  "merge_controller_login": "REPLACE_WITH_MERGE_CONTROLLER_BOT_LOGIN"
+}
